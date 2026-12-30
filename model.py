@@ -75,8 +75,46 @@ class FashionDataset(Dataset):
         label = self.y[i]
         return item, label
 
-# Step 3 - make_loaders (not yet solved)
-# TODO: implement
+# Step 3 - make_loaders
+import torch
+from torch.utils.data import DataLoader
+
+def make_loaders(data, batch_size=64, val_size=2000, seed=42):
+    # TODO: last val_size training images -> validation; seeded shuffled train loader; return loaders + sizes.
+    g = torch.Generator().manual_seed(seed)
+
+    X_train = data['X_train'][:-val_size]
+    y_train = data['y_train'][:-val_size]
+    X_val = data['X_train'][-val_size:]
+    y_val = data['y_train'][-val_size:]
+    X_test = data['X_test']
+    y_test = data['y_test']
+    
+    train_dataset = FashionDataset(X_train, y_train)
+    val_dataset = FashionDataset(X_val, y_val)
+    test_dataset = FashionDataset(X_test, y_test)
+
+    train_loader = DataLoader(
+        train_dataset, 
+        batch_size=batch_size, 
+        shuffle=True,
+        generator=g,
+    )
+    val_loader = DataLoader(
+        val_dataset, 
+        batch_size=batch_size,
+    )
+    test_loader = DataLoader(
+        test_dataset, 
+        batch_size=batch_size,
+    )
+
+    return {
+        "train": train_loader,
+        "val": val_loader,
+        "test": test_loader,
+        "sizes": (len(train_dataset), len(val_dataset), len(test_dataset))
+    }
 
 # Step 4 - MLP (not yet solved)
 # TODO: implement
