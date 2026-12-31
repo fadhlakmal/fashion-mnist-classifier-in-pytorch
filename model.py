@@ -140,8 +140,23 @@ def count_parameters(model):
     # TODO: number of trainable parameters as an int
     return sum(p.numel() for p in model.parameters() if p.requires_grad)
 
-# Step 5 - train_one_epoch (not yet solved)
-# TODO: implement
+# Step 5 - train_one_epoch
+def train_one_epoch(model, loader, loss_fn, optimizer):
+    # TODO: model.train(); per batch: zero_grad, forward, loss, backward, step; return mean batch loss.
+    model.train()
+    losses = 0
+    sizes = 0
+    for xb, yb in loader:
+        optimizer.zero_grad()
+        logits = model(xb)
+        loss = loss_fn(logits, yb)
+        loss.backward()
+        optimizer.step()
+
+        losses += loss.item()
+        sizes += 1
+
+    return losses / sizes
 
 # Step 6 - evaluate (not yet solved)
 # TODO: implement
