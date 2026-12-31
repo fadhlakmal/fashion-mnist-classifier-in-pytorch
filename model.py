@@ -158,8 +158,25 @@ def train_one_epoch(model, loader, loss_fn, optimizer):
 
     return losses / sizes
 
-# Step 6 - evaluate (not yet solved)
-# TODO: implement
+# Step 6 - evaluate
+import torch
+
+def evaluate(model, loader, loss_fn):
+    # TODO: eval mode + no_grad; return (mean loss over examples, accuracy) as floats.
+    total = 0.0
+    acc = 0.0
+    n = 0.0
+    model.eval()
+
+    with torch.no_grad():
+        for xb, yb in loader:
+            logits = model(xb)
+            loss = loss_fn(logits, yb)
+            total += loss.item() * len(yb)
+            acc += (yb == logits.argmax(dim=1)).sum().item()
+            n += len(yb)
+
+    return total / n, acc / n
 
 # Step 7 - fit (not yet solved)
 # TODO: implement
