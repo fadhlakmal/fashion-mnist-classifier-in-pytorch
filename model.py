@@ -210,8 +210,36 @@ def fit(model, loaders, epochs=5, lr=0.05, seed=42):
 
     return history
 
-# Step 8 - lr_range_test (not yet solved)
-# TODO: implement
+# Step 8 - lr_range_test
+import torch
+import torch.nn as nn
+from itertools import islice
+
+def lr_range_test(make_model, loader, lrs, n_batches=20, seed=42):
+    # TODO: fresh seeded model per lr; mean loss over the first n_batches; return {lr: loss}.
+    results = {}
+    criterion = nn.CrossEntropyLoss()
+
+    for lr in lrs:
+        torch.manual_seed(seed)
+        model = make_model()
+        optimizer = torch.optim.SGD(model.parameters(), lr=lr)
+        total_loss = 0.0
+        n = 0.0
+
+        model.train()
+        for xb, yb in islice(loader, n_batches):
+            optimizer.zero_grad()
+            logits = model(xb)
+            loss = criterion(logits, yb)
+            total_loss += loss.item()
+            n += 1
+            loss.backward()
+            optimizer.step()
+        
+        results[float(lr)] = total_loss / n
+
+    return results
 
 # Step 9 - random_search (not yet solved)
 # TODO: implement
