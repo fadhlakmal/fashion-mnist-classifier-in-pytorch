@@ -203,6 +203,7 @@ def fit(model, loaders, epochs=5, lr=0.05, seed=42):
         history['val_loss'].append(val_loss)
         history['val_acc'].append(val_acc)
         if best_acc < val_acc:
+            best_acc = val_acc
             history['best_epoch'] = int(epoch)
             best = copy.deepcopy(model.state_dict())
     
@@ -241,8 +242,46 @@ def lr_range_test(make_model, loader, lrs, n_batches=20, seed=42):
 
     return results
 
-# Step 9 - random_search (not yet solved)
-# TODO: implement
+# Step 9 - random_search
+import torch
+import numpy as np
+
+def random_search(loaders, n_trials=4, epochs=2, seed=42):
+    # TODO: seeded random configurations of (hidden1, hidden2, lr); fit each; return trials and the best.
+    rng = np.random.default_rng(seed)
+    hiddens1 = [100, 200, 300]
+    hiddens2 = [50, 100]
+    lrs = [0.01, 0.05, 0.1]
+    results = {
+        "trials": [],
+        "best": {},
+    }
+    best = -1
+
+    for trial in range(n_trials):
+        torch.manual_seed(seed)
+        hidden1 = int(rng.choice(hiddens1))
+        hidden2 = int(rng.choice(hiddens2))
+        lr = float(rng.choice(lrs))
+        model = MLP(
+          hidden1=hidden1,
+          hidden2=hidden2,
+        )
+
+        history = fit(model, loaders, epochs=epochs, lr=lr, seed=seed)
+        curr = {
+            "hidden1": hidden1, 
+            "hidden2": hidden2, 
+            "lr": lr, 
+            "val_acc": history["val_acc"][history["best_epoch"]],
+        }
+        results["trials"].append(curr)
+
+        if best < curr["val_acc"]:
+            best = curr["val_acc"]
+            results["best"] = curr
+
+    return results
 
 # Step 10 - test_accuracy (not yet solved)
 # TODO: implement
