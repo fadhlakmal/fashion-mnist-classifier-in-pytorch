@@ -291,8 +291,28 @@ def test_accuracy(model, loaders):
     _, acc = evaluate(model, loaders['test'], nn.CrossEntropyLoss())
     return acc
 
-# Step 11 - save_model (not yet solved)
-# TODO: implement
+# Step 11 - save_model
+import torch
+
+def save_model(model, path):
+    # TODO: torch.save({'state_dict': ..., 'config': {'hidden1', 'hidden2', 'n_classes'}}, path)
+    ckpt = {
+        "state_dict": model.state_dict(),
+        "config": {
+            "hidden1": model.fc1.out_features, 
+            "hidden2": model.fc2.out_features, 
+            "n_classes": model.out.out_features,
+        }
+    }
+    torch.save(ckpt, path)
+
+def load_model(path):
+    # TODO: rebuild MLP from the config, load the state dict, eval(), return it.
+    ckpt = torch.load(path, weights_only=True)
+    model = MLP(**ckpt["config"])
+    model.load_state_dict(ckpt["state_dict"])
+    model.eval()
+    return model
 
 # Step 12 - predict_classes (not yet solved)
 # TODO: implement
