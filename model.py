@@ -314,6 +314,19 @@ def load_model(path):
     model.eval()
     return model
 
-# Step 12 - predict_classes (not yet solved)
-# TODO: implement
+# Step 12 - predict_classes
+import torch
+CLASS_NAMES = ['T-shirt/top', 'Trouser', 'Pullover', 'Dress', 'Coat', 'Sandal', 'Shirt', 'Sneaker', 'Bag', 'Ankle boot']
+
+def predict_classes(model, images):
+    # TODO: uint8 (n, 28, 28) -> float 0-1 -> standardize -> eval/no_grad -> class names.
+    tensor = torch.tensor(images) / 255.0
+    tensor_standard = (tensor - 0.2860) / 0.3530
+    
+    model.eval()
+    with torch.no_grad():
+        logits = model(tensor_standard)
+    
+    classes = torch.argmax(logits, dim=1)
+    return [CLASS_NAMES[i] for i in classes]
 
